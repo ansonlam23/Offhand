@@ -30,6 +30,7 @@ extension AppDelegate {
         menu.addItem(stop)
 
         menu.addItem(.separator())
+        menu.addItem(chromeMenu())
         menu.addItem(item("Settings…", #selector(showSettings), key: ","))
         menu.addItem(debugMenu())
         menu.addItem(withTitle: "Quit Offhand", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
