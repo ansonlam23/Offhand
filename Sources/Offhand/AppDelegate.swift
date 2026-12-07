@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
 
         trackFrontmostApp()
+        Notifier.shared.setUp()
 
         permission.onGranted = {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -51,6 +52,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let dump = item(dumpTitle, #selector(dumpTree))
         dump.isEnabled = lastApp != nil && AXPermission.isGranted
         debug.addItem(dump)
+        let press = item("Test: Press 7 in Calculator", #selector(pressSevenInCalculator))
+        press.isEnabled = AXPermission.isGranted
+        debug.addItem(press)
         debug.addItem(item("Open Logs Folder", #selector(openLogs)))
 
         let parent = NSMenuItem(title: "Debug", action: nil, keyEquivalent: "")
@@ -86,6 +90,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             await MainActor.run {
                 _ = NSWorkspace.shared.open(url)
             }
+        }
+    }
+
+    /// The stage-two smoke test: press a button in a background app without touching the cursor.
+    @objc private func pressSevenInCalculator() {
+        guard let calculator = RunningApps.find("com.apple.calculator") else {
+            Notifier.shared.post("Calculator isn't running", "Open Calculator, leave it in the background, and try again.")
+            return
+        }
+        Task.detached {
+            let app = AXElement.application(calculator.processIdentifier)
+            var message = ""
+            if let seven = AXLocate.find(Locator(role: "AXButton", title: "7"), in: app) {
+                do {
+                    let action = try AXActions.press(seven)
+                    message = "Pressed \(seven.summary) with \(action)."
+                } catch {
+                    message = error.localizedDescription
+                }
+            } else if ScreenLock.isLocked {
+                message = ScreenLock.explanation
+            } else {
+                message = "Couldn't find the 7 button. Is Calculator in Basic mode?"
+            }
+            await Notifier.shared.post("Calculator test", message)
         }
     }
 

@@ -6,6 +6,10 @@ offhandctl: poke at Offhand's pieces from the terminal.
 
   apps                              list running apps
   tree <app> [--lines N]            print the snapshot the LLM would see
+  press <app> [title] [--role R] [--id I] [--path P]
+  type <app> <text> [title] [--role R] [--id I] [--path P]
+  read <app> [title] [--role R] [--id I] [--path P]
+  key <app> <combo>                 e.g. "cmd+s", "return"
 
 <app> is a name ("Calculator"), a bundle id, or a pid.
 """
@@ -39,6 +43,32 @@ if !AXPermission.isGranted && command != "apps" {
     fail("This terminal doesn't have Accessibility access. Add it under System Settings › Privacy & Security › Accessibility.")
 }
 
+func locatorFromArgs(titleAt index: Int) -> Locator {
+    let role = option("--role")
+    let id = option("--id")
+    let path = option("--path")
+    var title: String?
+    if args.count > index {
+        title = args[index]
+    }
+    let locator = Locator(id: id, role: role, title: title, path: path)
+    if locator.isEmpty {
+        fail("Say which element: a title, --role, --id or --path.")
+    }
+    return locator
+}
+
+func match(_ locator: Locator, in app: NSRunningApplication) -> AXMatch {
+    guard let found = AXLocate.find(locator, in: .application(app.processIdentifier)) else {
+        fail("Couldn't find \(locator.summary) in \(app.localizedName ?? "the app").")
+    }
+    return found
+}
+
+func mouse() -> CGPoint {
+    CGEvent(source: nil)?.location ?? .zero
+}
+
 switch command {
 case "apps":
     for app in RunningApps.regular() {
@@ -53,6 +83,47 @@ case "tree":
     print(snapshot.text)
     let ms = Int(Date().timeIntervalSince(started) * 1000)
     FileHandle.standardError.write("\n\(snapshot.lines.count) lines, \(ms) ms\n".data(using: .utf8)!)
+
+case "press":
+    let app = requireApp(args.first)
+    let locator = locatorFromArgs(titleAt: 1)
+    let before = mouse()
+    let found = match(locator, in: app)
+    do {
+        let action = try AXActions.press(found)
+        print("Pressed \(found.summary) with \(action) (\(found.path))")
+    } catch {
+        fail(error.localizedDescription)
+    }
+    print("Cursor before \(before), after \(mouse())")
+
+case "type":
+    let app = requireApp(args.first)
+    guard args.count > 1 else { fail(usage) }
+    let text = args[1]
+    let found = match(locatorFromArgs(titleAt: 2), in: app)
+    do {
+        try AXActions.setText(found, text)
+        print("Typed into \(found.summary). Value is now: \(AXActions.readValue(found) ?? "?")")
+    } catch {
+        fail(error.localizedDescription)
+    }
+
+case "read":
+    let app = requireApp(args.first)
+    let found = match(locatorFromArgs(titleAt: 1), in: app)
+    print(AXActions.readValue(found) ?? "(no value)")
+
+case "key":
+    let app = requireApp(args.first)
+    guard args.count > 1 else { fail(usage) }
+    do {
+        let combo = try KeyCombo.parse(args[1])
+        let how = try AXKeys.send(combo, to: .application(app.processIdentifier))
+        print("\(combo.display): \(how)")
+    } catch {
+        fail(error.localizedDescription)
+    }
 
 default:
     print(usage)
