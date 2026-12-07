@@ -17,6 +17,8 @@ public struct ChromeTab: Decodable, Identifiable, Hashable {
 /// DevTools port open, so your everyday Chrome is left alone and logins in this
 /// profile stick around between runs.
 public enum Chrome {
+    public static let bundleID = "com.google.Chrome"
+
     public static var port: Int {
         let saved = Settings.defaults.integer(forKey: "chromePort")
         if saved > 0 {
@@ -54,7 +56,7 @@ public enum Chrome {
         if await isRunning() {
             return
         }
-        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.google.Chrome") else {
+        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else {
             throw DriverError.unavailable("Google Chrome isn't installed.")
         }
         let config = NSWorkspace.OpenConfiguration()

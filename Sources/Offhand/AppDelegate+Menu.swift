@@ -10,6 +10,9 @@ extension AppDelegate {
             menu.addItem(.separator())
         }
 
+        menu.addItem(item("New Macro…", #selector(newMacro), key: "n"))
+        menu.addItem(.separator())
+
         let saved = MacroStore.all()
         if saved.isEmpty {
             let empty = NSMenuItem(title: "No macros yet", action: nil, keyEquivalent: "")
@@ -27,6 +30,7 @@ extension AppDelegate {
         menu.addItem(stop)
 
         menu.addItem(.separator())
+        menu.addItem(item("Settings…", #selector(showSettings), key: ","))
         menu.addItem(debugMenu())
         menu.addItem(withTitle: "Quit Offhand", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     }
@@ -75,6 +79,22 @@ extension AppDelegate {
 
         entry.submenu = submenu
         return entry
+    }
+
+    @objc func newMacro() {
+        // A fresh model each time; reopening while one is open just brings it forward.
+        let model = NewMacroModel(preferring: lastApp)
+        WindowHost.shared.show("new", title: "New Macro") {
+            NewMacroView(model: model) {
+                WindowHost.shared.close("new")
+            }
+        }
+    }
+
+    @objc func showSettings() {
+        WindowHost.shared.show("settings", title: "Offhand Settings") {
+            SettingsView()
+        }
     }
 
     @objc func runMacro(_ sender: NSMenuItem) {

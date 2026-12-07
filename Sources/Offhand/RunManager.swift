@@ -136,8 +136,10 @@ final class RunManager: ObservableObject {
 }
 
 /// Placeholder until the LLM providers land: no repairs.
+/// Repairs go to whichever provider Settings points at, if it's ready to use.
 enum Repairers {
     static func current() -> StepRepairer? {
-        nil
+        guard let provider = try? LLMSettings.makeProvider() else { return nil }
+        return LLMRepairer(provider: provider)
     }
 }
