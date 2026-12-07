@@ -1,0 +1,28 @@
+{
+  "name" : "Queue until match (test page)",
+  "prompt" : "keep clicking the Queue button every 3 seconds until the page says Match Found",
+  "steps" : [
+    {
+      "do" : "loop",
+      "interval" : 3,
+      "maxIterations" : 1000,
+      "steps" : [
+        {
+          "do" : "press",
+          "element" : {
+            "role" : "button",
+            "selector" : "#queue",
+            "title" : "Queue"
+          }
+        }
+      ],
+      "until" : {
+        "check" : "textAppears",
+        "text" : "Match Found"
+      }
+    }
+  ],
+  "target" : {
+    "chrome" : "http://localhost:8765/queue-test.html"
+  }
+}

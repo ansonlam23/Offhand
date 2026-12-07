@@ -11,6 +11,8 @@ offhandctl: poke at Offhand's pieces from the terminal.
   read <app> [title] [--role R] [--id I] [--path P]
   key <app> <combo>                 e.g. "cmd+s", "return"
 
+  run <file.json | saved name>      play a macro (Ctrl-C stops it)
+
   chrome open [url]                 start Offhand's Chrome profile (and open a tab)
   chrome tabs                       list tabs
   chrome tree <tab>                 page snapshot
@@ -50,7 +52,7 @@ func requireApp(_ query: String?) -> NSRunningApplication {
     return app
 }
 
-if !AXPermission.isGranted && command != "apps" && command != "chrome" {
+if !AXPermission.isGranted && command != "apps" && command != "chrome" && command != "run" {
     fail("This terminal doesn't have Accessibility access. Add it under System Settings › Privacy & Security › Accessibility.")
 }
 
@@ -83,6 +85,9 @@ func mouse() -> CGPoint {
 switch command {
 case "chrome":
     await chromeCommand(args)
+
+case "run":
+    await runCommand(args)
 
 case "apps":
     for app in RunningApps.regular() {

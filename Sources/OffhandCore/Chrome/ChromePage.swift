@@ -27,6 +27,16 @@ public final class ChromePage {
         session.close()
     }
 
+    /// For tabs Offhand just opened: wait (up to 20s) for the page to finish loading.
+    public func waitForLoad() async throws {
+        for _ in 0..<80 {
+            if (try? await session.evaluate("document.readyState")) as? String == "complete" {
+                return
+            }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+    }
+
     public func snapshot(maxElements: Int = 250, maxText: Int = 2000) async throws -> UISnapshot {
         let page = try await call("snapshot", maxElements, maxText)
         let elements = (page["elements"] as? [[String: Any]]) ?? []
