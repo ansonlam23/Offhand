@@ -53,6 +53,10 @@ final class SettingsModel: ObservableObject {
 
     func test() {
         save()
+        if provider.needsKey && LLMSettings.apiKey(for: provider) == nil {
+            show("Paste your \(provider.displayName) API key above first.", error: true)
+            return
+        }
         testing = true
         show("Checking…", error: false)
         Task {

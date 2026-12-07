@@ -19,16 +19,29 @@ public enum LLMSettings {
         return saved
     }
 
+    /// Leaving the default unsaved means a better default in a later version still applies.
     public static func setModel(_ model: String, for kind: ProviderKind) {
-        Settings.defaults.set(model.trimmingCharacters(in: .whitespaces), forKey: "llm.model.\(kind.rawValue)")
+        let trimmed = model.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty || trimmed == kind.defaultModel {
+            Settings.defaults.removeObject(forKey: "llm.model.\(kind.rawValue)")
+        } else {
+            Settings.defaults.set(trimmed, forKey: "llm.model.\(kind.rawValue)")
+        }
     }
+
+    public static let defaultOllamaURL = "http://localhost:11434"
 
     public static var ollamaURL: String {
         get {
-            Settings.defaults.string(forKey: "llm.ollamaURL") ?? "http://localhost:11434"
+            Settings.defaults.string(forKey: "llm.ollamaURL") ?? defaultOllamaURL
         }
         set {
-            Settings.defaults.set(newValue.trimmingCharacters(in: .whitespaces), forKey: "llm.ollamaURL")
+            let trimmed = newValue.trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty || trimmed == defaultOllamaURL {
+                Settings.defaults.removeObject(forKey: "llm.ollamaURL")
+            } else {
+                Settings.defaults.set(trimmed, forKey: "llm.ollamaURL")
+            }
         }
     }
 
