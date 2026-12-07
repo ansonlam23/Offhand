@@ -20,7 +20,9 @@ public final class OllamaProvider: LLMProvider {
             "messages": messages,
             "stream": false,
             "format": request.schema,
-            "options": ["temperature": 0],
+            // Ollama's default context is a few thousand tokens and it quietly drops the
+            // start of anything longer, which is where the instructions are.
+            "options": ["temperature": 0, "num_ctx": 16384],
         ]
 
         let reply: [String: Any]
