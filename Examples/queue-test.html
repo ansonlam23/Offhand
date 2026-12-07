@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Offhand queue test</title>
+<style>
+  body { font: 16px -apple-system, sans-serif; margin: 40px; max-width: 520px; }
+  button, input { font: inherit; padding: 6px 12px; }
+  #status { margin: 16px 0; font-weight: 600; }
+  section { margin-top: 28px; }
+</style>
+</head>
+<body>
+<h1>Queue test</h1>
+<p>A stand-in for a matchmaking page. Every click on Queue counts; the third one finds a match a moment later.</p>
+
+<button id="queue">Queue</button>
+<div id="status">Not queued</div>
+
+<section>
+  <label for="name">Display name</label>
+  <input id="name" placeholder="Your name">
+  <button id="save">Save name</button>
+  <div id="saved"></div>
+</section>
+
+<section>
+  <!-- Some UI kits only listen for pointer events, which element.click() doesn't send. -->
+  <button id="pointer-only">Pointer-only button</button>
+  <div id="pointer-status"></div>
+</section>
+
+<script>
+  let clicks = 0;
+  const status = document.getElementById("status");
+  document.getElementById("queue").addEventListener("click", () => {
+    clicks += 1;
+    status.textContent = "Searching… (" + clicks + " clicks)";
+    if (clicks >= 3) {
+      setTimeout(() => { status.textContent = "Match Found"; }, 800);
+    }
+  });
+
+  document.getElementById("save").addEventListener("click", () => {
+    document.getElementById("saved").textContent = "Saved: " + document.getElementById("name").value;
+  });
+
+  document.getElementById("name").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      document.getElementById("saved").textContent = "Saved with Enter: " + event.target.value;
+    }
+  });
+
+  document.getElementById("pointer-only").addEventListener("pointerdown", (event) => {
+    document.getElementById("pointer-status").textContent = "Pointer down (trusted: " + event.isTrusted + ")";
+  });
+</script>
+</body>
+</html>

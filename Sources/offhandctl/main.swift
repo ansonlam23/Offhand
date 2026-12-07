@@ -11,6 +11,17 @@ offhandctl: poke at Offhand's pieces from the terminal.
   read <app> [title] [--role R] [--id I] [--path P]
   key <app> <combo>                 e.g. "cmd+s", "return"
 
+  chrome open [url]                 start Offhand's Chrome profile (and open a tab)
+  chrome tabs                       list tabs
+  chrome tree <tab>                 page snapshot
+  chrome press <tab> [title] [--selector S] [--role R]
+  chrome type <tab> <text> [title] [--selector S] [--role R]
+  chrome key <tab> <combo>
+  chrome text <tab> <text>          does the page show this text?
+  chrome exists <tab> [title] [--selector S]
+
+<tab> is its number from `chrome tabs`, or part of its URL or title.
+
 <app> is a name ("Calculator"), a bundle id, or a pid.
 """
 
@@ -39,7 +50,7 @@ func requireApp(_ query: String?) -> NSRunningApplication {
     return app
 }
 
-if !AXPermission.isGranted && command != "apps" {
+if !AXPermission.isGranted && command != "apps" && command != "chrome" {
     fail("This terminal doesn't have Accessibility access. Add it under System Settings › Privacy & Security › Accessibility.")
 }
 
@@ -70,6 +81,9 @@ func mouse() -> CGPoint {
 }
 
 switch command {
+case "chrome":
+    await chromeCommand(args)
+
 case "apps":
     for app in RunningApps.regular() {
         print("\(app.processIdentifier)\t\(app.localizedName ?? "?")\t\(app.bundleIdentifier ?? "")")

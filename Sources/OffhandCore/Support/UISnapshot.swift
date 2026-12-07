@@ -8,6 +8,8 @@ public struct UISnapshot {
     public var refs: [Int: Locator]
     /// How many elements were left out to keep the snapshot small.
     public var omitted: Int
+    /// Extra context after the element list, like a page's visible text.
+    public var footer: String?
 
     public init(header: String, lines: [String], refs: [Int: Locator], omitted: Int = 0) {
         self.header = header
@@ -20,6 +22,9 @@ public struct UISnapshot {
         var out = header + "\n" + lines.joined(separator: "\n")
         if omitted > 0 {
             out += "\n… \(omitted) more elements not shown"
+        }
+        if let footer {
+            out += "\n\n" + footer
         }
         return out
     }

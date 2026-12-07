@@ -55,6 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let press = item("Test: Press 7 in Calculator", #selector(pressSevenInCalculator))
         press.isEnabled = AXPermission.isGranted
         debug.addItem(press)
+        debug.addItem(item("Open Offhand's Chrome", #selector(openChrome)))
         debug.addItem(item("Open Logs Folder", #selector(openLogs)))
 
         let parent = NSMenuItem(title: "Debug", action: nil, keyEquivalent: "")
@@ -115,6 +116,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 message = "Couldn't find the 7 button. Is Calculator in Basic mode?"
             }
             await Notifier.shared.post("Calculator test", message)
+        }
+    }
+
+    @objc private func openChrome() {
+        Task {
+            do {
+                try await Chrome.ensureRunning()
+            } catch {
+                Notifier.shared.post("Couldn't start Chrome", error.localizedDescription)
+            }
         }
     }
 
