@@ -48,14 +48,28 @@ public struct AXInfo {
         if role == "AXStaticText", let v = Self.nonEmpty(value) {
             return v
         }
-        return Self.nonEmpty(placeholder)
+        if let p = Self.nonEmpty(placeholder) {
+            return p
+        }
+        return Self.windowButtonNames[subrole ?? ""]
     }
+
+    /// The traffic-light buttons have no title or description of their own.
+    static let windowButtonNames = [
+        "AXCloseButton": "close window",
+        "AXMinimizeButton": "minimize window",
+        "AXZoomButton": "zoom window",
+        "AXFullScreenButton": "full screen",
+    ]
 
     /// Every string a locator's title is allowed to match against.
     public var labels: [String] {
         var all = [title, desc, placeholder].compactMap { Self.nonEmpty($0) }
         if role == "AXStaticText", let v = Self.nonEmpty(value) {
             all.append(v)
+        }
+        if all.isEmpty, let name = Self.windowButtonNames[subrole ?? ""] {
+            all.append(name)
         }
         return all
     }

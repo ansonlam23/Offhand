@@ -13,8 +13,10 @@ public enum AXActions {
         }
         let available = match.element.actions
         for action in pressActions where available.contains(action) {
-            try match.element.perform(action)
-            return action
+            if try match.element.perform(action) {
+                return action
+            }
+            return action + ", though the app was slow to confirm it"
         }
         // Rows and tabs in some apps are "pressed" by selecting them.
         if match.element.isSettable(kAXSelectedAttribute) {

@@ -8,7 +8,7 @@ public enum AXSnapshot {
         "AXIncrementor", "AXWindow", "AXSheet",
     ]
     static let controls: Set<String> = ["AXButton", "AXLink", "AXRadioButton", "AXCheckBox", "AXMenuButton", "AXPopUpButton"]
-    static let valueRoles: Set<String> = ["AXTextField", "AXTextArea", "AXComboBox", "AXSearchField", "AXSlider", "AXPopUpButton", "AXIncrementor"]
+    static let valueRoles: Set<String> = ["AXStaticText", "AXTextField", "AXTextArea", "AXComboBox", "AXSearchField", "AXSlider", "AXPopUpButton", "AXIncrementor"]
 
     public static func make(app: AXElement, header: String, maxLines: Int = 400) -> UISnapshot {
         let tree = AXTree.build(app: app)

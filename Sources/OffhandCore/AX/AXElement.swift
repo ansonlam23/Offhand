@@ -75,11 +75,21 @@ public struct AXElement {
         return list
     }
 
-    public func perform(_ action: String) throws {
+    /// An app that's been idle in the background can take a few seconds to wake up and
+    /// answer, and a late answer doesn't mean the action failed: it usually went through.
+    /// So this waits longer than reads do and returns false instead of throwing on a timeout.
+    /// Callers must not retry or try a different action then, or they'd press twice.
+    @discardableResult
+    public func perform(_ action: String) throws -> Bool {
+        AXUIElementSetMessagingTimeout(raw, 10)
         let err = AXUIElementPerformAction(raw, action as CFString)
+        if err == .cannotComplete {
+            return false
+        }
         if err != .success {
             throw AXFailure(err, doing: "perform \(action)")
         }
+        return true
     }
 
     public func isSettable(_ attribute: String) -> Bool {
