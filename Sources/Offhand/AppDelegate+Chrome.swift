@@ -40,11 +40,11 @@ extension AppDelegate {
         let alert = NSAlert()
         alert.messageText = "Copy “\(profile.name)” into Offhand's Chrome?"
         alert.informativeText = """
-        You'll be signed in to the same sites, with the same history, bookmarks, passwords and extensions. Your own Chrome profile is only read, never changed.
+        You'll stay signed in to the same websites, with your saved passwords, history and bookmarks. Your own Chrome profile is only read, never changed. Extensions (wallets included), autofill and Chrome's own Google sign-in aren't copied.
 
-        Offhand's Chrome will close, and whatever it has now goes to the Trash. Quitting your normal Chrome first gives the cleanest copy, but it isn't required.
+        Both Chromes share those website sessions, so logging out of a site in one logs you out in the other.
 
-        Offhand's Chrome can be controlled by other programs on this Mac through its debugging port, and that includes these logins.
+        Offhand's Chrome will close, and whatever it has now goes to the Trash. Other programs on this Mac can control Offhand's Chrome through its debugging port, and that includes these logins.
         """
         alert.addButton(withTitle: "Copy")
         alert.addButton(withTitle: "Cancel")

@@ -10,10 +10,11 @@ public struct ChromeProfile: Identifiable {
     public var id: String { folder }
 }
 
-/// Copies one of your own Chrome profiles into Offhand's Chrome so you're already signed
-/// in to sites there. Your profile is only read, never changed. On a Mac every Chrome
-/// profile encrypts cookies and saved passwords with the same Keychain key, so the
-/// copies keep working. It's a snapshot: copy again later to pick up newer logins.
+/// Copies the parts of one of your Chrome profiles that keep you signed in to sites
+/// (cookies, saved passwords, site storage) plus history and bookmarks into Offhand's
+/// Chrome. Your profile is only read. On a Mac every Chrome profile encrypts cookies and
+/// passwords with the same Keychain key, so the copies keep working. It's a snapshot:
+/// copy again later to pick up newer logins.
 public enum ChromeImport {
     static var yourChrome: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Google/Chrome")
@@ -23,15 +24,23 @@ public enum ChromeImport {
         Paths.chromeProfile.appendingPathComponent("Default")
     }
 
-    /// Offline caches and sites' sandboxed file storage are most of a profile's size, and
-    /// logins don't depend on them. Sessions stays behind so your open tabs don't reopen
-    /// in Offhand's window. A leading slash means only at the top of the profile.
-    static let skipped = [
-        "/Cache", "/Code Cache", "/GPUCache", "/DawnCache", "/DawnGraphiteCache", "/DawnWebGPUCache",
-        "/GrShaderCache", "/GraphiteDawnCache", "/ShaderCache", "/File System", "/Sessions", "/blob_storage",
-        "/optimization_guide_hint_cache_store", "/optimization_guide_model_metadata_store", "/Download Service",
-        "CacheStorage", "ScriptCache",
+    /// Only these are copied. Extensions and their data (wallets included), Chrome's own
+    /// Google sign-in (in Preferences and Web Data), autofill and open tabs stay behind:
+    /// they aren't needed to stay logged in to sites, and a copied Chrome sign-in that got
+    /// signed out would sign your real Chrome out too.
+    static let copied = [
+        "Cookies", "Cookies-journal", "Network/Cookies", "Network/Cookies-journal",
+        "Login Data", "Login Data-journal", "Login Data For Account", "Login Data For Account-journal",
+        "Local Storage", "Session Storage", "IndexedDB", "WebStorage", "databases",
+        "History", "History-journal", "Favicons", "Favicons-journal", "Bookmarks",
+        "Top Sites", "Top Sites-journal", "Shortcuts", "Shortcuts-journal",
     ]
+
+    /// Left out wherever they turn up inside the folders above: offline caches, and
+    /// storage that belongs to extensions rather than websites.
+    static func skipped(_ name: String) -> Bool {
+        name == "CacheStorage" || name == "ScriptCache" || name.hasPrefix("chrome-extension_")
+    }
 
     public static func profiles() -> [ChromeProfile] {
         let stateFile = yourChrome.appendingPathComponent("Local State")
@@ -77,27 +86,45 @@ public enum ChromeImport {
         }
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
 
-        var arguments = ["-a"]
-        for pattern in skipped {
-            arguments += ["--exclude", pattern]
-        }
-        // The trailing slash copies the folder's contents rather than the folder itself.
-        arguments += [source.path + "/", destination.path + "/"]
-        let (status, _, errors) = try await run("/usr/bin/rsync", arguments)
-        if status != 0 {
-            throw DriverError.failed("Copying the profile failed: \(errors.prefix(300))")
-        }
+        let destination = destination
+        try await Task.detached {
+            try copyAllowed(from: source, to: destination)
+        }.value
 
-        var note = "Copied “\(profile.name)” into Offhand's Chrome. Your own Chrome wasn't changed."
+        var note = "Copied the logins, passwords, history and bookmarks from “\(profile.name)” into Offhand's Chrome. Your own Chrome wasn't changed."
         if let problem = await damagedDatabase() {
             note += " But \(problem) looks half-written, probably because Chrome was saving it during the copy. Quit Chrome and copy again."
         }
         return note
     }
 
+    static func copyAllowed(from source: URL, to destination: URL) throws {
+        for item in copied {
+            let from = source.appendingPathComponent(item)
+            if FileManager.default.fileExists(atPath: from.path) {
+                try copyTree(from, to: destination.appendingPathComponent(item))
+            }
+        }
+    }
+
+    static func copyTree(_ from: URL, to: URL) throws {
+        let manager = FileManager.default
+        var isFolder: ObjCBool = false
+        manager.fileExists(atPath: from.path, isDirectory: &isFolder)
+        if !isFolder.boolValue {
+            try manager.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try manager.copyItem(at: from, to: to)
+            return
+        }
+        try manager.createDirectory(at: to, withIntermediateDirectories: true)
+        for name in try manager.contentsOfDirectory(atPath: from.path) where !skipped(name) {
+            try copyTree(from.appendingPathComponent(name), to: to.appendingPathComponent(name))
+        }
+    }
+
     /// Chrome keeps writing cookies while it runs, so check the copies open cleanly.
     static func damagedDatabase() async -> String? {
-        for name in ["Cookies", "Login Data"] {
+        for name in ["Cookies", "Network/Cookies", "Login Data"] {
             let file = destination.appendingPathComponent(name)
             guard FileManager.default.fileExists(atPath: file.path) else { continue }
             // quick_check prints "ok" for a sound database and a list of problems otherwise.
