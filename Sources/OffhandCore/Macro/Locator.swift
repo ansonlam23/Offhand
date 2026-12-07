@@ -28,11 +28,11 @@ public struct Locator: Codable, Hashable {
         id == nil && role == nil && title == nil && selector == nil && path == nil && ref == nil
     }
 
-    /// Short human description, e.g. `button "Queue"`.
+    /// Short human description, e.g. `button “Queue”`.
     public var summary: String {
         let kind = Roles.short(role ?? "element")
         if let title, !title.isEmpty {
-            return "\(kind) \"\(title)\""
+            return "\(kind) “\(title)”"
         }
         if let id {
             return "\(kind) #\(id)"

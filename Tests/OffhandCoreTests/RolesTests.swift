@@ -18,7 +18,7 @@ final class RolesTests: XCTestCase {
     }
 
     func testLocatorSummary() {
-        XCTAssertEqual(Locator(role: "AXButton", title: "Queue").summary, "button \"Queue\"")
+        XCTAssertEqual(Locator(role: "AXButton", title: "Queue").summary, "button “Queue”")
         XCTAssertEqual(Locator(selector: "#go").summary, "element at #go")
     }
 
