@@ -24,6 +24,30 @@ struct RawStep: Codable {
     init(action: String) {
         self.action = action
     }
+
+    /// Small models tend to send back only the part they fixed, so a repaired step keeps
+    /// whatever the old one had for fields the reply leaves out. Not the element, though:
+    /// that's usually the very thing that broke.
+    mutating func fillGaps(from old: RawStep) {
+        if text == nil {
+            text = old.text
+        }
+        if combo == nil {
+            combo = old.combo
+        }
+        if seconds == nil {
+            seconds = old.seconds
+        }
+        if condition == nil {
+            condition = old.condition
+        }
+        if timeout == nil {
+            timeout = old.timeout
+        }
+        if optional == nil {
+            optional = old.optional
+        }
+    }
 }
 
 struct RawCondition: Codable {

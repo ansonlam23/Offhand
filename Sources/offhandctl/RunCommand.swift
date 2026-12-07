@@ -3,6 +3,11 @@ import OffhandCore
 
 /// `offhandctl run <file or name>`: plays a macro and prints what happens.
 func runCommand(_ args: [String]) async {
+    var args = args
+    var repairer = defaultRepairer()
+    if args.contains("--provider") || args.contains("--model") {
+        repairer = LLMRepairer(provider: providerFromArgs(&args))
+    }
     guard let which = args.first else { fail(usage) }
     var file = URL(fileURLWithPath: which)
     if !FileManager.default.fileExists(atPath: file.path) {
@@ -21,7 +26,7 @@ func runCommand(_ args: [String]) async {
         let driver = try await Drivers.connect(to: macro.target)
         defer { driver.close() }
 
-        let runner = MacroRunner(macro: macro, driver: driver, repairer: cliRepairer()) { event in
+        let runner = MacroRunner(macro: macro, driver: driver, repairer: repairer) { event in
             switch event {
             case .log(let line):
                 print("· " + line)
@@ -43,14 +48,17 @@ func runCommand(_ args: [String]) async {
             try MacroStore.save(runner.macro, to: file)
             print("Saved the repaired steps to \(file.lastPathComponent).")
         }
-        print(runner.notes.joined(separator: " "))
+        if !runner.notes.isEmpty {
+            print(runner.notes.joined(separator: " "))
+        }
         print("Done.")
     } catch {
         fail(error.localizedDescription)
     }
 }
 
-/// No repairs from the CLI until the LLM providers exist.
-func cliRepairer() -> StepRepairer? {
-    nil
+/// Repairs use the app's configured provider when it has what it needs.
+func defaultRepairer() -> StepRepairer? {
+    guard let provider = try? LLMSettings.makeProvider() else { return nil }
+    return LLMRepairer(provider: provider)
 }

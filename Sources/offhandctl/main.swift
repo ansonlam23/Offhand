@@ -12,6 +12,12 @@ offhandctl: poke at Offhand's pieces from the terminal.
   key <app> <combo>                 e.g. "cmd+s", "return"
 
   run <file.json | saved name>      play a macro (Ctrl-C stops it)
+  generate (--app <app> | --tab <tab>) "instruction" [--save]
+  llm-test                          check the configured provider's key and model
+
+  run, generate and llm-test take --provider (openrouter, claude, openai, ollama) and
+  --model to override the app's settings. Keys come from OFFHAND_<PROVIDER>_KEY
+  (or the usual ANTHROPIC_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY), then the Keychain.
 
   chrome open [url]                 start Offhand's Chrome profile (and open a tab)
   chrome tabs                       list tabs
@@ -52,7 +58,7 @@ func requireApp(_ query: String?) -> NSRunningApplication {
     return app
 }
 
-if !AXPermission.isGranted && command != "apps" && command != "chrome" && command != "run" {
+if !AXPermission.isGranted && !["apps", "chrome", "run", "llm-test"].contains(command) {
     fail("This terminal doesn't have Accessibility access. Add it under System Settings › Privacy & Security › Accessibility.")
 }
 
@@ -88,6 +94,12 @@ case "chrome":
 
 case "run":
     await runCommand(args)
+
+case "generate":
+    await generateCommand(args)
+
+case "llm-test":
+    await llmTestCommand(args)
 
 case "apps":
     for app in RunningApps.regular() {
