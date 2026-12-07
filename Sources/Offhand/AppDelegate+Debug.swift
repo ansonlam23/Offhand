@@ -15,6 +15,7 @@ extension AppDelegate {
         press.isEnabled = AXPermission.isGranted
         debug.addItem(press)
         debug.addItem(.separator())
+        debug.addItem(item("Open Offhand's Chrome", #selector(openChrome)))
         debug.addItem(item("Open Macros Folder", #selector(openMacros)))
         debug.addItem(item("Open Logs Folder", #selector(openLogs)))
 

@@ -74,33 +74,6 @@ public enum Chrome {
         throw DriverError.unavailable("Chrome started, but its debugging port (\(port)) never answered.")
     }
 
-    /// Chrome holds this link in its data folder for as long as it's running.
-    static var isProfileOpen: Bool {
-        let lock = Paths.chromeProfile.appendingPathComponent("SingletonLock")
-        return (try? FileManager.default.destinationOfSymbolicLink(atPath: lock.path)) != nil
-    }
-
-    /// Closes Offhand's Chrome (never your normal one) and waits until it has let go of
-    /// its profile, so the files can be replaced safely.
-    public static func quit() async throws {
-        if await isRunning() {
-            let (data, _) = try await get("json/version")
-            let info = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-            if let address = info?["webSocketDebuggerUrl"] as? String, let url = URL(string: address) {
-                let browser = CDPSession(url: url)
-                _ = try? await browser.send("Browser.close", timeout: 5)
-                browser.close()
-            }
-        }
-        for _ in 0..<60 {
-            if !isProfileOpen {
-                return
-            }
-            try await Task.sleep(nanoseconds: 250_000_000)
-        }
-        throw DriverError.unavailable("Offhand's Chrome is still open. Quit that window (the one using Offhand's profile) and try again.")
-    }
-
     /// Normal web page tabs, in Chrome's order (most recently used first).
     public static func tabs() async throws -> [ChromeTab] {
         let (data, _) = try await get("json/list")

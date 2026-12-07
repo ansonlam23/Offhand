@@ -10,7 +10,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Clicking our menu doesn't change the frontmost app, but remember the last
     /// other app anyway so "Dump Tree" never targets Offhand itself.
     var lastApp: NSRunningApplication?
-    var copyingProfile = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         MainMenu.install()

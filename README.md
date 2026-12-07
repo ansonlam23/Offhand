@@ -42,11 +42,9 @@ macOS hides other apps' windows from Accessibility while the screen is locked, s
 
 ### Chrome
 
-Web pages need Offhand's own Chrome window: a separate profile in `~/Library/Application Support/Offhand/ChromeProfile`, started with `--remote-debugging-port=9333`. (Chrome 136 and later won't open the debugging port on your normal profile.) Use "Open Chrome" in New Macro or Offhand's Chrome › Open. Offhand reuses that window if it's already open, and works in background tabs and behind other windows.
+Web pages need Offhand's own Chrome window: a separate profile in `~/Library/Application Support/Offhand/ChromeProfile`, started with `--remote-debugging-port=9333`. Use "Open Chrome" in New Macro or Debug › Open Offhand's Chrome. Sign in to sites there once and it remembers. Offhand reuses that window if it's already open, and works in background tabs and behind other windows.
 
-To skip signing in to everything again, use Offhand's Chrome › Copy Logins From Your Chrome and pick your profile (or `offhandctl chrome import "Person 1"`). It copies only what keeps you signed in to websites (cookies, saved passwords, site storage) plus history and bookmarks, typically a few hundred megabytes. Your own profile is only read. Extensions and their data (crypto wallets included), autofill, open tabs and Chrome's own Google sign-in are left behind: a copied Chrome sign-in that got signed out would sign your real Chrome out too. Both Chromes share the copied website sessions, so logging out of a site in one logs you out in the other. It's a snapshot, so copy again when you want newer logins.
-
-The debugging port only listens on localhost, but anything running as you on this Mac can drive that Chrome profile without asking, including every login in it. That's the trade-off for copying your logins in. If it bothers you, sign in only to the sites your macros need. Change the port with `defaults write io.github.ansonlam23.offhand chromePort 9444`.
+The debugging port only listens on localhost, but anything running as you on this Mac can drive that Chrome profile, so don't use it for banking. Change the port with `defaults write io.github.ansonlam23.offhand chromePort 9444`.
 
 ## LLM providers
 

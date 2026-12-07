@@ -21,8 +21,6 @@ offhandctl: poke at Offhand's pieces from the terminal.
 
   chrome open [url]                 start Offhand's Chrome profile (and open a tab)
   chrome tabs                       list tabs
-  chrome profiles                   list your own Chrome profiles
-  chrome import <profile>           copy one into Offhand's Chrome (yours isn't changed)
   chrome tree <tab>                 page snapshot
   chrome press <tab> [title] [--selector S] [--role R]
   chrome type <tab> <text> [title] [--selector S] [--role R]

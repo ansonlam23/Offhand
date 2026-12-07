@@ -30,21 +30,6 @@ func chromeCommand(_ args: [String]) async {
                 print("\(index + 1)\t\(tab.title)\t\(tab.url)")
             }
 
-        case "profiles":
-            for profile in ChromeImport.profiles() {
-                var line = "\(profile.folder)\t\(profile.name)"
-                if profile.lastUsed {
-                    line += "\t(last used)"
-                }
-                print(line)
-            }
-
-        case "import":
-            guard let query = args.first else { fail("Say which profile: a name or folder from `offhandctl chrome profiles`.") }
-            guard let profile = ChromeImport.find(query) else { fail("No Chrome profile called \"\(query)\".") }
-            print("Copying “\(profile.name)”. This can take a minute…")
-            print(try await ChromeImport.copy(profile))
-
         default:
             let selector = option("--selector")
             let role = option("--role")
